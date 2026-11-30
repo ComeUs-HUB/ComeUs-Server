@@ -2,9 +2,9 @@ package com.toyproject.backend.domain.cart.entity;
 
 import com.toyproject.backend.domain.product.entity.Product;
 import com.toyproject.backend.domain.product.entity.ProductStatus;
+import com.toyproject.backend.global.entity.BaseCreatedTimeEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,12 +13,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 /**
  * [Phase 4 · 1단계] 장바구니 항목. 상품과 수량만 담고 가격은 담지 않는다 —
@@ -36,8 +33,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@EntityListeners(AuditingEntityListener.class)
-public class CartItem {
+public class CartItem extends BaseCreatedTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -53,10 +49,6 @@ public class CartItem {
 
     @Column(nullable = false)
     private int quantity;
-
-    @CreatedDate
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
 
     private CartItem(Cart cart, Product product, int quantity) {
         this.cart = cart;

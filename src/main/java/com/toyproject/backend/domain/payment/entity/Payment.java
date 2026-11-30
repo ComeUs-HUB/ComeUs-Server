@@ -2,9 +2,9 @@ package com.toyproject.backend.domain.payment.entity;
 
 import com.toyproject.backend.domain.order.entity.Order;
 import com.toyproject.backend.domain.payment.gateway.TossPayment;
+import com.toyproject.backend.global.entity.BaseTimeEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
@@ -23,9 +23,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 /**
  * [Phase 4 · 9단계] 토스 승인에 성공한 결제. 거절은 행으로 남기지 않는다.
@@ -44,8 +41,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@EntityListeners(AuditingEntityListener.class)
-public class Payment {
+public class Payment extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -75,14 +71,6 @@ public class Payment {
 
     @Column(name = "refunded_at")
     private LocalDateTime refundedAt;
-
-    @CreatedDate
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @LastModifiedDate
-    @Column(nullable = false)
-    private LocalDateTime updatedAt;
 
     private Payment(Order order, String paymentKey, BigDecimal amount, String method, LocalDateTime paidAt) {
         this.order = order;
