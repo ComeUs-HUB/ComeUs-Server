@@ -103,6 +103,7 @@ com.toyproject.backend
 │   └── review                  # exception/ReviewErrorCode 만 존재. 나머지는 착수 시점에 만든다
 └── global
     ├── config       # SecurityConfig, AppProperties, JpaConfig, SchedulingConfig
+    ├── entity       # BaseCreatedTimeEntity(createdAt) ← BaseTimeEntity(+updatedAt). 엔티티는 테이블에 있는 시각 컬럼에 맞춰 고른다
     ├── exception    # ErrorCode(interface), CommonErrorCode,
     │                #   BusinessException, GlobalExceptionHandler
     ├── response     # ApiResponse, ErrorResponse, PageResponse
@@ -117,7 +118,7 @@ com.toyproject.backend
 ## 의존 규칙
 
 - **`domain → global` 단방향.** `global`의 **재사용 부품** — `global/response`·`global/exception`·
-  `global/util` — 은 `domain`을 import하지 않는다. 어느 도메인에서도 쓰일 수 있어야 하기 때문이다
+  `global/entity`·`global/util` — 은 `domain`을 import하지 않는다. 어느 도메인에서도 쓰일 수 있어야 하기 때문이다
   - **예외는 Spring Security 배선뿐이다**: `global/security` 전체와 `global/config/SecurityConfig`.
     프레임워크가 도메인 타입(`User`, `JwtProvider`, `AuthErrorCode`)을 직접 요구하는 결합 지점이라
     피할 수 없다. `SecurityConfig`는 `JwtProvider`를 주입받아 `JwtAuthenticationFilter`를 조립한다

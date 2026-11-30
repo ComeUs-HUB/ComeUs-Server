@@ -2,11 +2,11 @@ package com.toyproject.backend.domain.order.entity;
 
 import com.toyproject.backend.domain.product.entity.Product;
 import com.toyproject.backend.domain.user.entity.User;
+import com.toyproject.backend.global.entity.BaseTimeEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
@@ -20,7 +20,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,14 +31,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 /**
  * [Phase 4 · 4단계] 주문. 장바구니를 값으로 복사해 성립하고 연결을 남기지 않는다(ADR 0017).
  *
  * <p>중복 생성은 멱등키 uk가 막고(ADR 0024) 승인 진입은 상태 CAS가 막는다(ADR 0026).
+ * <p>{@code updatedAt}은 만료·복구 배치의 기준값이다. 상태 CAS는 벌크 UPDATE라 이 값을 문장에서 직접 갱신한다.
  * <p>계약은 {@code docs/domains/purchase/order.md}.
  */
 @Entity
@@ -54,8 +51,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@EntityListeners(AuditingEntityListener.class)
-public class Order {
+public class Order extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -90,15 +86,6 @@ public class Order {
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> orderItems = new ArrayList<>();
-
-    @CreatedDate
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    /** 만료·복구 배치의 기준값. 상태 CAS는 벌크 UPDATE라 이 값을 문장에서 직접 갱신해야 한다. */
-    @LastModifiedDate
-    @Column(nullable = false)
-    private LocalDateTime updatedAt;
 
     private Order(User user, String orderNumber, String idempotencyKey, ShippingAddress shippingAddress) {
         this.user = user;

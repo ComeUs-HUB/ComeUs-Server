@@ -4,10 +4,10 @@ import com.toyproject.backend.domain.cart.exception.CartErrorCode;
 import com.toyproject.backend.domain.product.entity.Product;
 import com.toyproject.backend.domain.user.entity.User;
 import com.toyproject.backend.global.exception.BusinessException;
+import com.toyproject.backend.global.entity.BaseCreatedTimeEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,7 +16,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -26,8 +25,6 @@ import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 /**
  * [Phase 4 · 1단계] 장바구니 엔티티. 회원 1명당 하나이며 첫 담기에서 만든다.
@@ -41,8 +38,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @Table(name = "carts")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@EntityListeners(AuditingEntityListener.class)
-public class Cart {
+public class Cart extends BaseCreatedTimeEntity {
 
     /** 담을 수 있는 상품 종류 상한. 합산은 종류를 늘리지 않으므로 새 항목이 생길 때만 걸린다. */
     public static final int MAX_ITEM_TYPES = 50;
@@ -57,10 +53,6 @@ public class Cart {
 
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CartItem> items = new ArrayList<>();
-
-    @CreatedDate
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
 
     private Cart(User user) {
         this.user = user;

@@ -2,9 +2,9 @@ package com.toyproject.backend.domain.category.entity;
 
 import com.toyproject.backend.domain.category.exception.CategoryErrorCode;
 import com.toyproject.backend.global.exception.BusinessException;
+import com.toyproject.backend.global.entity.BaseCreatedTimeEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -15,10 +15,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDateTime;
 
 /**
  * [Phase 3 · 2단계] 대분류 &gt; 소분류 2단계 트리. self-join으로 표현한다.
@@ -33,8 +30,7 @@ import java.time.LocalDateTime;
 @Table(name = "categories")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@EntityListeners(AuditingEntityListener.class)
-public class Category {
+public class Category extends BaseCreatedTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -55,10 +51,6 @@ public class Category {
 
     @Column(name = "display_order", nullable = false)
     private int displayOrder;
-
-    @CreatedDate
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
 
     private Category(Category parent, String name, int displayOrder) {
         this.parent = parent;
