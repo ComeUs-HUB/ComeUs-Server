@@ -22,7 +22,7 @@
 **Phase 4 Cart(1~3단계)·Order(4~8단계)·Payment(9~12단계) 구현이 끝났다.** Cart·Order는 MySQL 최소 검증을, Payment는 MySQL과 토스 테스트 키 실기동을 마쳤다.
 다음은 **Phase 5 리뷰**다. 착수 전에 중복 방지 단위와 평균 평점 집계 방식을 정한다([domains/review.md](domains/review.md)).
 
-**현재 규모**: main 119개 파일 · 테스트 39개 클래스 469개 케이스.
+**현재 규모**: main 121개 파일 · 테스트 39개 클래스 469개 케이스.
 케이스 수는 `./gradlew test` 리포트 기준이라 **파라미터라이즈는 실행 횟수로 센다**.
 
 ## Phase 0 — 환경 설정 ✅
@@ -432,7 +432,45 @@ MySQL 8.0.41에 별도 검증 DB를 만들어 V1~V6를 적용했다. 토스 문�
 
 ## Phase 7 — 배포 ⬜
 
-[deployment.md](deployment.md) 참고.
+설계는 [deployment.md](deployment.md). 아래는 각 절의 검증 항목이다.
+
+**[Dockerfile](deployment.md#dockerfile)**
+- [ ] 이미지 빌드 성공
+- [ ] 컨테이너 기동 후 헬스체크 정상 응답
+- [ ] 이미지 크기 최소화
+
+**[docker-compose.yml](deployment.md#docker-composeyml)**
+- [ ] DB 준비 전에 앱이 먼저 뜨지 않음
+- [ ] 컨테이너 재시작 후 데이터 유지
+- [ ] `.env`가 Git에 포함되지 않음
+
+**[prod 프로파일](deployment.md#prod-프로파일)**
+- [ ] prod 프로파일에서 SQL 로그 미출력
+- [ ] 필수 환경변수(`JWT_SECRET`·`app.frontend.base-url`) 누락 시 기동 실패.
+      `toss.secret-key`는 예외 — 비어 있어도 기동되고 결제만 실패하므로 첫 결제 전에 따로 확인한다
+- [ ] `app.frontend.base-url`·`kakao.*`·`toss.secret-key`·`app.cors.allowed-origins`가 prod에 채워져 있음
+- [ ] actuator 헬스체크 엔드포인트 노출
+
+**[CI/CD](deployment.md#cicd)**
+- [ ] PR에서 빌드/테스트 자동 실행
+- [ ] `master` 반영 시 자동 배포
+- [ ] 파이프라인 전체 단계 통과
+
+**[서버 배포](deployment.md#서버-배포)**
+- [ ] 헬스체크가 HTTPS로 정상 응답
+- [ ] HTTP → HTTPS 리다이렉트
+- [ ] 애플리케이션 포트 외부 직접 접근 차단
+- [ ] FE/BE 동일 상위 도메인 배포 후 refresh 쿠키 정상 왕복
+      (로그인 → 새로고침 → silent refresh 성공)
+
+**[배포 후 검증](deployment.md#배포-후-검증)**
+- [ ] 전체 시나리오 통과
+- [ ] 응답 포맷 전 API 준수
+
+**[운영 · 보안](deployment.md#운영--보안)**
+- [ ] 운영 서버 에러 로그 모니터링 체계
+- [ ] `JWT_SECRET`·`TOSS_SECRET_KEY`가 소스코드·Git에 노출되지 않음
+- [ ] DB 백업 스크립트 동작
 
 ## 미결 사항
 

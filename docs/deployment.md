@@ -35,11 +35,6 @@ Dockerfile과 docker-compose.yml이 부재하고, `.github/workflows`에는 코�
 - 실행 이미지는 **JRE만 포함된 경량 베이스**, 컨테이너 내부에서 **root가 아닌 전용 사용자**로 실행
 - 진입점은 `prod` 프로파일로 기동
 
-확인할 것:
-- [ ] 이미지 빌드 성공
-- [ ] 컨테이너 기동 후 헬스체크 정상 응답
-- [ ] 이미지 크기 최소화
-
 ## docker-compose.yml
 
 로컬 개발·단일 서버 배포에서 앱과 MySQL을 함께 관리한다.
@@ -47,11 +42,6 @@ Dockerfile과 docker-compose.yml이 부재하고, `.github/workflows`에는 코�
 - 앱이 DB의 준비 상태를 기다리도록 **헬스체크 기반 의존성 순서**를 건다
 - DB 데이터는 **볼륨으로 분리**해 컨테이너 재시작 후에도 유지
 - DB 접속 정보·JWT 시크릿·토스 시크릿 키는 `.env`로 분리 (이미 `.gitignore` 대상)
-
-확인할 것:
-- [ ] DB 준비 전에 앱이 먼저 뜨지 않음
-- [ ] 컨테이너 재시작 후 데이터 유지
-- [ ] `.env`가 Git에 포함되지 않음
 
 ## prod 프로파일
 
@@ -89,23 +79,12 @@ Dockerfile과 docker-compose.yml이 부재하고, `.github/workflows`에는 코�
 `kakao.*`(client-id·client-secret·admin-key·redirect-uri), `toss.secret-key`, `app.cors.allowed-origins`를
 프로파일 파일이나 환경변수로 채워야 한다.
 
-확인할 것:
-- [ ] prod 프로파일에서 SQL 로그 미출력
-- [ ] 필수 환경변수 누락 시 기동 실패
-- [ ] `app.frontend.base-url`·`kakao.*`·`app.cors.allowed-origins`가 prod에 채워져 있음
-- [ ] actuator 헬스체크 엔드포인트 노출
-
 ## CI/CD
 
 - PR 생성 시 **빌드 + 테스트**만, `master` 반영 시 **이미지 빌드·푸시·배포**까지
 - Gradle 의존성 빌드 캐시로 실행 시간 단축
 - DB 접속 정보, 배포 서버 접속키, 레지스트리 인증 정보는 **모두 CI 시크릿 저장소로 주입**한다.
   코드·워크플로 파일에 직접 쓰지 않는다
-
-확인할 것:
-- [ ] PR에서 빌드/테스트 자동 실행
-- [ ] `master` 반영 시 자동 배포
-- [ ] 파이프라인 전체 단계 통과
 
 ## 서버 배포
 
@@ -124,13 +103,6 @@ Dockerfile과 docker-compose.yml이 부재하고, `.github/workflows`에는 코�
 `app.frontend.base-url`·`kakao.redirect-uri` 설정에서 읽는다 — prod 값이 틀리면 로그인이 깨지고,
 `app.frontend.base-url`은 **아예 없으면 기동이 실패한다**(위 "누락하면 기동이 실패하는 값")
 
-확인할 것:
-- [ ] 헬스체크가 HTTPS로 정상 응답
-- [ ] HTTP → HTTPS 리다이렉트
-- [ ] 애플리케이션 포트 외부 직접 접근 차단
-- [ ] FE/BE 동일 상위 도메인 배포 후 refresh 쿠키 정상 왕복
-      (로그인 → 새로고침 → silent refresh 성공)
-
 ## 배포 후 검증
 
 회원가입 → 로그인 → 카테고리·상품 등록(ADMIN) → 상품 조회(비회원) → 장바구니 → 주문 → 결제 →
@@ -140,10 +112,6 @@ Dockerfile과 docker-compose.yml이 부재하고, `.github/workflows`에는 코�
 
 토스는 **상점 키(라이브 또는 상점 테스트 키)로 다시 확인한다.** 로컬 확인은 문서용 공개 테스트 키로 했다
 ([payment.md의 테스트 키 확인 결과](domains/purchase/payment.md#테스트-키-확인-결과)). 승인·조회·전액 취소와 거절 코드 분류가 같은지 본다.
-
-확인할 것:
-- [ ] 전체 시나리오 통과
-- [ ] 응답 포맷 전 API 준수
 
 ## 운영 · 보안
 
@@ -156,8 +124,3 @@ Dockerfile과 docker-compose.yml이 부재하고, `.github/workflows`에는 코�
   - 에러 응답에 스택 트레이스 미노출
   - 로그인 API 무차별 대입 방어 (Rate Limiting)
   - DB 정기 백업
-
-확인할 것:
-- [ ] 운영 서버 에러 로그 모니터링 체계
-- [ ] `JWT_SECRET`이 소스코드·Git에 노출되지 않음
-- [ ] DB 백업 스크립트 동작
