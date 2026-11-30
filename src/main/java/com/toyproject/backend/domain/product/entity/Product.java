@@ -2,8 +2,8 @@ package com.toyproject.backend.domain.product.entity;
 
 import com.toyproject.backend.domain.category.entity.Category;
 import com.toyproject.backend.domain.product.exception.ProductErrorCode;
-import com.toyproject.backend.global.exception.BusinessException;
 import com.toyproject.backend.global.entity.BaseTimeEntity;
+import com.toyproject.backend.global.exception.BusinessException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

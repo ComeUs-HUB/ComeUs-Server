@@ -1,8 +1,8 @@
 package com.toyproject.backend.domain.category.entity;
 
 import com.toyproject.backend.domain.category.exception.CategoryErrorCode;
-import com.toyproject.backend.global.exception.BusinessException;
 import com.toyproject.backend.global.entity.BaseCreatedTimeEntity;
+import com.toyproject.backend.global.exception.BusinessException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -15,7 +15,6 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
 
 /**
  * [Phase 3 · 2단계] 대분류 &gt; 소분류 2단계 트리. self-join으로 표현한다.
