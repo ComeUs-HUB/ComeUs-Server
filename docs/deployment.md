@@ -143,7 +143,6 @@ Dockerfile과 docker-compose.yml이 부재하고, `.github/workflows`에는 코�
 
 확인할 것:
 - [ ] 전체 시나리오 통과
-- [ ] 상점 키로 승인 · 조회 · 전액 취소 확인
 - [ ] 응답 포맷 전 API 준수
 
 ## 운영 · 보안
@@ -151,6 +150,7 @@ Dockerfile과 docker-compose.yml이 부재하고, `.github/workflows`에는 코�
 - 로그 보관 기간과 롤링 정책(파일 크기/기간 기준) 결정
 - 보안 점검 항목:
   - `JWT_SECRET`이 충분한 길이인지 + 환경변수로 주입되는지 (소스·Git 어디에도 없어야 한다)
+  - `TOSS_SECRET_KEY`도 환경변수로만 주입한다. 소스·Git 어디에도 없어야 한다
   - 전 구간 HTTPS 강제
   - JPA 파라미터 바인딩으로 SQL 인젝션 방지
   - 에러 응답에 스택 트레이스 미노출
@@ -159,5 +159,5 @@ Dockerfile과 docker-compose.yml이 부재하고, `.github/workflows`에는 코�
 
 확인할 것:
 - [ ] 운영 서버 에러 로그 모니터링 체계
-- [ ] `JWT_SECRET`·`TOSS_SECRET_KEY`가 소스코드·Git에 노출되지 않음
+- [ ] `JWT_SECRET`이 소스코드·Git에 노출되지 않음
 - [ ] DB 백업 스크립트 동작
