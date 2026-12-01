@@ -63,6 +63,9 @@ grep -rn "\[\[" . ../README.md
 # 상태 표기가 roadmap 밖에 있는지 (decisions/의 "상태:" 줄과 도메인 문서 상단 1줄은 정상)
 grep -rn "구현 완료\|미구현\|부분 구현" . | grep -v roadmap.md
 
+# 체크박스가 roadmap 밖에 있는지
+grep -rn -- "- \[[ x]\]" . | grep -v roadmap.md
+
 # 아무 사실이나 하나 골라 — 한 파일에서만 나와야 한다
 grep -rln "SameSite" .
 ```
