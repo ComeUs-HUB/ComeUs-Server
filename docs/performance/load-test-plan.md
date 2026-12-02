@@ -106,7 +106,7 @@ k6 threshold(p99, 예상 밖 오류율, `dropped_iterations == 0`)와 사후 SQL
 SELECT COUNT(*) AS negative_stock FROM products WHERE stock_quantity < 0;
 
 -- 재고를 돌려받는 상태는 CANCELLED뿐이다. REFUND_IN_PROGRESS는 아직 복구 전이라 포함한다
-SELECT GREATEST(SUM(oi.quantity) - :initial_stock, 0) AS oversold
+SELECT GREATEST(COALESCE(SUM(oi.quantity), 0) - :initial_stock, 0) AS oversold
 FROM order_items oi JOIN orders o ON o.id = oi.order_id
 WHERE oi.product_id = :product_id AND o.status <> 'CANCELLED';
 ```
@@ -136,7 +136,11 @@ WHERE oi.product_id = :product_id AND o.status <> 'CANCELLED';
 기준선 측정 → 병목 진단 → 하나만 바꿈 → 재측정 → (목표 미달이면 진단으로)
 ```
 
+진단에 맞는 후보를 모두 시도하고도 목표에 못 미치면 루프를 멈추고, 측정 결과를 근거로 목표 시나리오를 다시 정한다.
+
 ### 기준선 측정
+
+**진입 조건: 목표(상품당 도착률·p99) 확정, 선행 개발 1~5 완료.** 워밍업 도착률도 목표에서 정해진다.
 
 지금 구성 그대로(단일 인스턴스, 비관적 락, HikariCP 기본값 10) 시나리오 ①·② Load·Stress, 혼합 부하, 수용 기준 3종을 돌린다.
 장바구니 주문으로도 한 번 재서 바로 주문과의 차이를 기록한다.
