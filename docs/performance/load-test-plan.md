@@ -59,7 +59,7 @@ VU 수를 고정하는 방식(closed model)은 서버가 느려지면 요청도 
 - **MySQL 실기동.** H2로는 격리 수준과 gap lock이 재현되지 않는다([ADR 0020](../decisions/purchase/0020-cart-writes-use-read-committed.md))
 - **부하 생성기와 애플리케이션을 다른 머신(최소한 다른 컨테이너·CPU 할당)에 둔다.** 같은 CPU를 나눠 쓰면
   서버가 아니라 부하기의 한계를 재게 된다. k6 머신의 CPU가 80%를 넘은 실행은 무효다
-- general log·`show-sql`은 끈다
+- general log·`show-sql`은 끈다. `show-sql`은 `application.yml` 기본값이 `true`라 선행 개발 4(`perf` 프로필)가 있어야 끌 수 있다
 - 실행마다 기록할 환경값: [order-stock-concurrency.md의 목록](order-stock-concurrency.md#환경)(인스턴스 수, HikariCP
   `maximum-pool-size`, `innodb_lock_wait_timeout`, DB 사양, DB 왕복 지연)에 더해 **애플리케이션 CPU·메모리 할당,
   JVM 힙 설정, 커밋 해시, 트래픽 비율, 스텁 지연값**
@@ -84,7 +84,7 @@ VU 수를 고정하는 방식(closed model)은 서버가 느려지면 요청도 
   로그인은 측정 구간에 넣지 않는다
 - **요청마다 새 `Idempotency-Key` 헤더를 보낸다**([ADR 0024](../decisions/purchase/0024-order-idempotency-key-in-header.md)). 멱등성 시나리오에서만 고정한다
 - **실행마다 DB를 같은 상태로 되돌린다.** 시딩 직후 덤프(또는 볼륨 스냅숏)를 떠 두고 실행 전에 복원한다
-- 시딩 스크립트는 `performance/seed/`에 둔다. 시딩 규모가 측정 규모의 실제 상한이므로 시딩 소요 시간도 기록한다
+- 시딩 스크립트는 **저장소 루트**의 `performance/seed/`에 둔다(k6 스크립트도 같은 `performance/` 아래). 문서 디렉터리 `docs/performance/`와 다르다. 시딩 규모가 측정 규모의 실제 상한이므로 시딩 소요 시간도 기록한다
 
 ## 선행 개발
 
@@ -105,7 +105,7 @@ VU 수를 고정하는 방식(closed model)은 서버가 느려지면 요청도 
 |---|---|
 | 필요한 이유 | 인증이 카카오 전용이라 부하용 회원 수천 명을 만들고 토큰을 받을 방법이 없다 |
 | API | `POST /api/auth/signup`(이메일·비밀번호·이름), `POST /api/auth/login`. 기존과 같이 Access Token은 응답 바디, Refresh Token은 `HttpOnly` 쿠키 |
-| 변경 범위 | `V{n}__add_password.sql`(착수 시점의 다음 번호, 현재 V7. nullable `password`), BCrypt `PasswordEncoder`, `Provider.LOCAL`, `AuthErrorCode`에 `INVALID_CREDENTIALS` 추가. 이메일 중복은 기존 `U001`. roadmap 미결 사항 "LOCAL 로그인"과 같은 범위 |
+| 변경 범위 | [roadmap 미결 사항 "LOCAL 로그인"](../roadmap.md#미결-사항)과 같다. 이메일 중복은 기존 `U001` |
 | 결정 | [ADR 0001](../decisions/auth/0001-kakao-only-oauth.md)(카카오 전용)을 뒤집는다. ADR은 고치지 않으므로 **새 ADR이 0001을 대체**한다 |
 | 같은 이메일 | `users.email`에 uk가 있다(`uk_users_email`). 카카오로 가입한 이메일로 일반 가입하면 uk에 걸리므로, 거절(`U001`)할지 계정을 연결할지 새 ADR에서 정한다 |
 | 측정 영향 | BCrypt는 의도적으로 느리다. 로그인은 시딩 단계에서만 호출한다 |
@@ -118,7 +118,7 @@ VU 수를 고정하는 방식(closed model)은 서버가 느려지면 요청도 
 | 필요한 이유 | 주문 입력이 `cartItemId` 목록뿐이라 요청 수만큼 장바구니 항목을 시딩해야 하고, 장바구니 락이 측정에 섞인다 |
 | API | `POST /api/orders/direct` — 바디 `productId`·`quantity`·배송지, 헤더 `Idempotency-Key`. 상품 옵션은 없다([ADR 0018](../decisions/purchase/0018-no-product-options-yet.md)) |
 | 재사용 | 재고 차감(id 오름차순 비관적 락, [ADR 0025](../decisions/purchase/0025-pessimistic-lock-as-stock-concurrency-baseline.md)), 가격 스냅샷, `SOLD_OUT` 전환은 장바구니 주문과 같은 코드를 탄다. 입력 변환만 다르다 |
-| ⚠️ 멱등 직렬화 | 장바구니 주문은 **carts 행을 잠근 뒤** 멱등키를 조회해 같은 키의 동시 요청을 거른다(`OrderService.createOrder` 2·3번). 바로 주문은 이 락을 거치지 않으므로 같은 키 2건이 모두 조회를 통과해 `uk_orders_user_id_idempotency_key`에 걸리고, 그대로 두면 `RESOURCE_CONFLICT`(409)가 나가 멱등 원칙이 깨진다(ADR 0024 "uk가 실제로 터지는 경로"). **대체 직렬화 수단(회원 행 잠금, uk 위반 시 재조회 등)을 착수 전에 정한다** |
+| ⚠️ 멱등 처리 | 바로 주문은 carts 루트 락을 거치지 않으므로 같은 키 2건이 모두 조회를 통과해 `uk_orders_user_id_idempotency_key`에 걸린다. [ADR 0024](../decisions/purchase/0024-order-idempotency-key-in-header.md) "uk가 실제로 터지는 경로"대로 **uk 위반을 잡아 별도 트랜잭션에서 기존 주문을 재조회해 반환한다.** 회원 행 잠금은 재조회로 부족할 때의 대안이다. 이 재조회 경로는 아직 `OrderService`에 없으므로 바로 주문보다 먼저 구현한다 |
 | 측정 영향 | carts 루트 락을 거치지 않아 상품 행 경합만 분리해 잴 수 있다. 실제 구매 경로 전체의 숫자는 아니므로 0단계에서 장바구니 주문으로도 재서 차이를 기록한다 |
 | 완료 조건 | [수용 기준](order-stock-concurrency.md#수용-기준) 3종(재고 10에 200건, 같은 멱등키 2건, 강제 종료)을 이 API로 통과 |
 
@@ -252,7 +252,8 @@ export const options = {
 -- 사후 검증: 하나라도 0이 아니면 실패
 SELECT COUNT(*) AS negative_stock FROM products WHERE stock_quantity < 0;
 
--- 취소된 주문은 재고를 돌려받으므로 제외한다
+-- 재고를 돌려받는 상태는 CANCELLED뿐이라 그것만 제외한다.
+-- REFUND_IN_PROGRESS는 아직 재고가 복구되지 않았으므로 포함한다. 상태가 추가되면 이 조건을 다시 본다
 SELECT GREATEST(SUM(oi.quantity) - :initial_stock, 0) AS oversold
 FROM order_items oi JOIN orders o ON o.id = oi.order_id
 WHERE oi.product_id = :product_id AND o.status <> 'CANCELLED';
@@ -260,5 +261,5 @@ WHERE oi.product_id = :product_id AND o.status <> 'CANCELLED';
 
 ## 결과 기록
 
-실행 하나당 파일 하나: `performance/results/YYYY-MM-DD-<단계>-<시나리오>.md`. 환경값, 커밋 해시, 3회 결과와 중앙값,
+실행 하나당 파일 하나: `docs/performance/results/YYYY-MM-DD-<단계>-<시나리오>.md`(문서 디렉터리 기준). 환경값, 커밋 해시, 3회 결과와 중앙값,
 판정 결과, 관측한 병목 한 줄을 담는다. 단계를 마치면 요약을 roadmap.md에 반영한다.
